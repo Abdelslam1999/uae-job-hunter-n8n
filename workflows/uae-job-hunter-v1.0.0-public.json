@@ -1,0 +1,779 @@
+{
+  "name": "UAE DevOps & Network Job Hunter",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "9567e7ce-96cc-4d1c-9f1e-627ebfb310b9",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"country\": \"United Arab Emirates\",\n  \"locations\": [\n    \"Dubai\",\n    \"Sharjah\",\n    \"Abu Dhabi\",\n    \"Ajman\",\n    \"Ras Al Khaimah\",\n    \"Fujairah\",\n    \"Umm Al Quwain\",\n    \"UAE\"\n  ],\n  \"job_titles\": [\n    \"Junior DevOps Engineer\",\n    \"DevOps Engineer\",\n    \"IT Support Engineer\",\n    \"IT Support Specialist\",\n    \"IT Administrator\",\n    \"System Administrator\",\n    \"Systems Administrator\",\n    \"Network Engineer\",\n    \"Network Administrator\",\n    \"Linux Administrator\",\n    \"IT Infrastructure Engineer\",\n    \"Infrastructure Engineer\",\n    \"Technical Support Engineer\",\n    \"Service Desk Engineer\",\n    \"IT Operations Engineer\",\n    \"Cloud Support Associate\",\n    \"Junior Cloud Engineer\",\n    \"NOC Engineer\",\n    \"Junior Automation Engineer\",\n    \"Junior Cybersecurity Analyst\",\n    \"Site Reliability Engineer\"\n  ],\n  \"highest_priority_titles\": [\n    \"Junior DevOps Engineer\"\n  ],\n  \"high_priority_titles\": [\n    \"IT Support Engineer\",\n    \"IT Support Specialist\",\n    \"IT Administrator\",\n    \"System Administrator\",\n    \"Systems Administrator\",\n    \"Network Engineer\",\n    \"Network Administrator\",\n    \"Linux Administrator\",\n    \"IT Infrastructure Engineer\",\n    \"Infrastructure Engineer\",\n    \"Technical Support Engineer\",\n    \"Service Desk Engineer\",\n    \"IT Operations Engineer\"\n  ],\n  \"professional_skills\": [\n    \"IT Support\",\n    \"Network Administration\",\n    \"TCP/IP\",\n    \"DNS\",\n    \"DHCP\",\n    \"Windows\",\n    \"Hardware Troubleshooting\",\n    \"Software Troubleshooting\"\n  ],\n  \"project_skills\": [\n    \"Linux\",\n    \"Docker\",\n    \"Docker Compose\",\n    \"Git\",\n    \"GitHub Actions\",\n    \"CI/CD\",\n    \"n8n\"\n  ],\n  \"foundational_or_learning_skills\": [\n    \"AWS\",\n    \"Azure\",\n    \"Kubernetes\",\n    \"Terraform\",\n    \"Python\",\n    \"Bash\"\n  ],\n  \"certifications\": [],\n  \"education\": {\n    \"degree_level\": \"\",\n    \"field\": \"\",\n    \"graduation_year\": null\n  },\n  \"professional_experience\": [],\n  \"candidate_nationality\": null,\n  \"notice_period_days\": null,\n  \"exclude_ineligible_nationality_restrictions\": true,\n  \"experience_levels\": [\n    \"Entry Level\",\n    \"Junior\",\n    \"Associate\",\n    \"Mid Level\"\n  ],\n  \"employment_types\": [\n    \"Full-time\",\n    \"Contract\"\n  ],\n  \"exclude_job_titles\": [\n    \"IT Sales\",\n    \"Technical Sales\",\n    \"Sales Engineer\",\n    \"Sales Executive\",\n    \"Sales Consultant\",\n    \"Business Development\",\n    \"Account Manager\",\n    \"Telemarketing\",\n    \"Presales Engineer\",\n    \"Unpaid Internship\"\n  ],\n  \"exclude_commission_only\": true,\n  \"minimum_monthly_salary\": 5000,\n  \"preferred_monthly_salary\": 6000,\n  \"salary_currency\": \"AED\",\n  \"unknown_salary_policy\": \"separate\",\n  \"scoring_weights\": {\n    \"technical_skills\": 30,\n    \"professional_experience\": 25,\n    \"role_alignment\": 15,\n    \"education_and_certifications\": 10,\n    \"location_and_eligibility\": 10,\n    \"salary\": 10\n  },\n  \"minimum_match_score\": 65,\n  \"max_job_age_hours\": 48,\n  \"max_daily_results\": 20,\n  \"automatic_application\": false,\n  \"timezone\": \"Asia/Dubai\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "4d5e66ce-8009-4a37-990d-6bd061472d6e",
+      "name": "Job Search Configuration",
+      "notes": "Example candidate profile. Replace skill lists, experience, qualifications and salary thresholds before publishing. The nationality-exclusion flag is an example for candidates not eligible for UAE-national-only roles.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "chatId": "REPLACE_WITH_TELEGRAM_CHAT_ID",
+        "text": "={{ $json.message }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": true,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1776,
+        256
+      ],
+      "id": "e0dfb8ed-9ddd-4563-8af5-7feac7b5a580",
+      "name": "Telegram Notification",
+      "notesInFlow": true,
+      "onError": "continueRegularOutput",
+      "notes": "Send daily job reports to Telegram.\nContinue processing if an individual message fails.\nRecord only successfully delivered vacancies.\nDo not automatically retry messages to avoid duplicate delivery."
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "returnAll": true,
+        "simple": false,
+        "filters": {
+          "q": "{from:linkedin.com from:indeed.com from:bayt.com from:naukrigulf.com} newer_than:2d",
+          "readStatus": "both"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        496,
+        96
+      ],
+      "id": "334782f4-369a-4629-9513-9931ac3b082f",
+      "name": "Retrieve Job Alert Emails",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "url": "https://api.smartrecruiters.com/v1/companies/VirtuaAdvancedSolution/postings?country=ae&limit=100",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        496,
+        -96
+      ],
+      "id": "01112c73-eea8-4a5b-83c7-fafcfb417aad",
+      "name": "Government Contractor Jobs"
+    },
+    {
+      "parameters": {
+        "jsCode": "const jobs = [];\nconst seen = new Set();\n\nfor (const item of $input.all()) {\n  const postings = item.json.content || [];\n\n  for (const job of postings) {\n    if (!job.id || seen.has(job.id)) continue;\n\n    seen.add(job.id);\n\n    jobs.push({\n      job_id: job.id,\n      source: \"SmartRecruiters\",\n      title: job.name?.trim() || \"\",\n      company: job.company?.name || \"\",\n      location: job.location?.fullLocation || \"\",\n      country: job.location?.country || \"\",\n      industry: job.industry?.label || \"\",\n      department: job.function?.label || \"\",\n      employment_type: job.typeOfEmployment?.label || \"\",\n      experience_level: job.experienceLevel?.label || \"\",\n      posted_date: job.releasedDate || null,\n      salary_min: null,\n      salary_max: null,\n      salary_currency: null,\n      description: null,\n      details_url: job.ref || \"\",\n      government_related:\n        job.industry?.id === \"government_administration\"\n    });\n  }\n}\n\nreturn [{\n  json: {\n    source: \"SmartRecruiters\",\n    total_jobs: jobs.length,\n    jobs: jobs\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        704,
+        -336
+      ],
+      "id": "cc6557a4-ad9d-4bdc-bf31-0b9ead621aef",
+      "name": "Extract Government Jobs"
+    },
+    {
+      "parameters": {
+        "jsCode": "const emails = [];\n\nfor (const item of $input.all()) {\n  const email = item.json;\n\n  const sender = String(\n    email.from?.text ||\n    email.headers?.from ||\n    email.From ||\n    \"\"\n  );\n\n  const subject = String(\n    email.subject ||\n    email.headers?.subject ||\n    email.Subject ||\n    \"\"\n  );\n\n  const senderLower = sender.toLowerCase();\n\n  let source = \"Unknown\";\n\n  if (senderLower.includes(\"linkedin.com\")) {\n    source = \"LinkedIn\";\n  } else if (senderLower.includes(\"indeed.com\")) {\n    source = \"Indeed\";\n  } else if (senderLower.includes(\"bayt.com\")) {\n    source = \"Bayt\";\n  } else if (senderLower.includes(\"naukrigulf.com\")) {\n    source = \"Naukrigulf\";\n  }\n\n  const text = String(\n    email.text ||\n    email.snippet ||\n    \"\"\n  );\n\n  const html = String(email.html || \"\");\n\n  emails.push({\n    email_id: email.id || \"\",\n    source: source,\n    sender: sender,\n    subject: subject,\n    received_date: email.date || null,\n    text: text,\n    html: html,\n    text_length: text.length,\n    html_length: html.length\n  });\n}\n\nconst sourceCounts = {};\n\nfor (const email of emails) {\n  sourceCounts[email.source] =\n    (sourceCounts[email.source] || 0) + 1;\n}\n\nreturn [{\n  json: {\n    total_emails: emails.length,\n    source_counts: sourceCounts,\n    emails: emails\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        704,
+        96
+      ],
+      "id": "16d72b50-6bd1-4d00-9481-d38ac5e69a33",
+      "name": "Prepare Job Alert Emails"
+    },
+    {
+      "parameters": {
+        "jsCode": "const emails = $input.first().json.emails || [];\nconst jobs = [];\nconst seen = new Set();\n\nconst indeedEmails = emails.filter(\n  email => email.source === \"Indeed\"\n);\n\nfunction extractUrl(line) {\n  const match = line.match(\n    /https?:\\/\\/[^\\s<>\"\\]\\)]+/i\n  );\n\n  if (!match) return null;\n\n  const rest = line.replace(match[0], \"\").trim();\n\n  if (\n    rest === \"\" ||\n    /^[\\[\\]()<>\\s]+$/.test(rest) ||\n    /^\\[[^\\]]+\\]\\(\\)$/.test(rest)\n  ) {\n    return match[0];\n  }\n\n  return null;\n}\n\nfor (const email of indeedEmails) {\n\n  const lines = (email.text || \"\")\n    .replace(/[\\u200B-\\u200D\\uFEFF]/g, \"\")\n    .split(/\\r?\\n/)\n    .map(line => line.trim())\n    .filter(Boolean);\n\n  let start = 0;\n\n  for (let i = 0; i < lines.length; i++) {\n\n    if (extractUrl(lines[i])) {\n      start = i + 1;\n      continue;\n    }\n\n    const isPostingDate =\n      /^(just posted|today|yesterday|active today|\\d+\\+?\\s*(minutes?|hours?|days?|weeks?)\\s+ago)$/i\n        .test(lines[i]);\n\n    if (!isPostingDate) continue;\n\n    const url = extractUrl(lines[i + 1] || \"\");\n\n    if (!url) continue;\n\n    const block = lines.slice(start, i).filter(\n      line => !/^\\d+\\s+new\\b.*\\b(jobs|vacancies)\\b/i.test(line)\n    );\n\n    if (block.length < 2) continue;\n\n    const title = block[0];\n    const companyLocation = block[1];\n\n    const separator = companyLocation.lastIndexOf(\" - \");\n\n    if (separator === -1) continue;\n\n    const company = companyLocation\n      .slice(0, separator).trim();\n\n    const location = companyLocation\n      .slice(separator + 3).trim();\n\n    const salary = block.slice(2).find(\n      line => /AED/i.test(line) && /\\d/.test(line)\n    ) || null;\n\n    const description = block.slice(2)\n      .filter(line =>\n        line !== salary &&\n        !/^Easily apply$/i.test(line)\n      )\n      .join(\" \");\n\n    const key = `${title}|${company}|${location}`\n      .toLowerCase();\n\n    if (seen.has(key)) continue;\n\n    seen.add(key);\n\n    jobs.push({\n      source: \"Indeed\",\n      title,\n      company,\n      location,\n      country: \"ae\",\n      salary_raw: salary,\n      salary_min: null,\n      salary_max: null,\n      salary_currency: salary ? \"AED\" : null,\n      description,\n      posting_age_label: lines[i],\n      posted_date: null,\n      received_date: email.received_date,\n      application_url: url,\n      government_related: null\n    });\n  }\n}\n\nreturn [{\n  json: {\n    source: \"Indeed\",\n    total_emails: indeedEmails.length,\n    total_jobs: jobs.length,\n    jobs\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        816,
+        272
+      ],
+      "id": "3a592f19-a465-4a2f-9245-a4e73a98d728",
+      "name": "Extract Indeed Jobs"
+    },
+    {
+      "parameters": {
+        "jsCode": "const emails = $input.first().json.emails || [];\nconst baytEmails = emails.filter(e => e.source === \"Bayt\");\nconst jobs = [];\nconst seen = new Set();\n\nfunction getUrl(line) {\n  const match = (line || \"\").match(\n    /^[[<(]*\\s*(https?:\\/\\/[^\\s<>\"\\]]+?)\\s*[\\])>]*$/i\n  );\n  return match ? match[1] : null;\n}\n\nfor (const email of baytEmails) {\n  const lines = (email.text || \"\")\n    .replace(/[\\u200B-\\u200D\\uFEFF]/g, \"\")\n    .replace(/\\u00A0/g, \" \")\n    .split(/\\r?\\n/)\n    .map(line => line.trim())\n    .filter(Boolean);\n\n  for (let i = 0; i < lines.length - 2; i++) {\n    const title = lines[i];\n    const firstUrl = getUrl(lines[i + 1]);\n\n    if (!firstUrl || getUrl(title)) continue;\n\n    let end = i + 2;\n\n    while (end < lines.length && !getUrl(lines[end])) {\n      end++;\n    }\n\n    const details = lines.slice(i + 2, end)\n      .join(\" \")\n      .replace(/\\s+/g, \" \")\n      .trim();\n\n    if (!details.startsWith(title + \" \")) continue;\n\n    let metadata = details.slice(title.length).trim();\n\n    const ageMatch = metadata.match(\n      /(just posted|today|yesterday|\\d+\\+?\\s*(minutes?|hours?|days?|weeks?)\\s+ago)$/i\n    );\n\n    if (!ageMatch) continue;\n\n    const age = ageMatch[0];\n\n    metadata = metadata\n      .slice(0, ageMatch.index)\n      .trim();\n\n    if (!/\\bUAE$/i.test(metadata)) continue;\n\n    const locationMatch = metadata.match(\n      /\\b(Abu Dhabi|Dubai|Sharjah|Ajman|Al Ain|Al-Ayn|Ras Al Khaimah|Fujairah|Umm Al Quwain)\\s*(?:•\\s*)?UAE$/i\n    );\n\n    const location = locationMatch\n      ? locationMatch[1]\n      : \"United Arab Emirates\";\n\n    const company = locationMatch\n      ? metadata.slice(0, locationMatch.index).trim()\n      : metadata.replace(/\\s*•?\\s*UAE$/i, \"\").trim();\n\n    const key = `${title}|${company}|${location}`\n      .toLowerCase();\n\n    if (seen.has(key)) continue;\n    seen.add(key);\n\n    jobs.push({\n      source: \"Bayt\",\n      title,\n      company,\n      location,\n      country: \"ae\",\n      salary_raw: null,\n      salary_min: null,\n      salary_max: null,\n      salary_currency: null,\n      description: null,\n      posting_age_label: age,\n      posted_date: null,\n      received_date: email.received_date,\n      application_url: getUrl(lines[end]) || firstUrl,\n      government_related: null\n    });\n  }\n}\n\nreturn [{\n  json: {\n    source: \"Bayt\",\n    total_emails: baytEmails.length,\n    total_jobs: jobs.length,\n    jobs\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        784,
+        480
+      ],
+      "id": "e4dfefb6-8059-4eeb-9c6b-5fb8fe3a4e3c",
+      "name": "Extract Bayt Jobs"
+    },
+    {
+      "parameters": {
+        "jsCode": "const emails = $input.first().json.emails || [];\n\nreturn emails\n  .filter(email => email.source === \"Naukrigulf\")\n  .map(email => ({\n    json: {\n      source: email.source,\n      subject: email.subject,\n      received_date: email.received_date,\n      text_length: email.text_length,\n      html_length: email.html_length\n    }\n  }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        32,
+        384
+      ],
+      "id": "6493fd15-0211-492e-9d6d-f936870414b8",
+      "name": "Inspect Naukrigulf Emails"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1040,
+        32
+      ],
+      "id": "ba3ff5ae-656f-4d19-a32e-be948d940911",
+      "name": "Merge All Job Sources"
+    },
+    {
+      "parameters": {
+        "jsCode": "const emails = $input.first().json.emails || [];\nconst jobs = [];\nconst seen = new Set();\n\nconst linkedInEmails = emails.filter(email =>\n  email.source === \"LinkedIn\" ||\n  (\n    /^Fwd:/i.test(email.subject || \"\") &&\n    /From: LinkedIn\\s*<[^>]+@linkedin\\.com>/i\n      .test(email.text || \"\")\n  )\n);\n\nfunction clean(value) {\n  return String(value || \"\")\n    .replace(/<[^>]*>/g, \"\")\n    .replace(/&amp;/gi, \"&\")\n    .replace(/&middot;/gi, \"·\")\n    .replace(/&ndash;/gi, \"–\")\n    .replace(/&nbsp;/gi, \" \")\n    .replace(/&#39;/g, \"'\")\n    .replace(/&quot;/gi, '\"')\n    .replace(/[\\u034F\\u200B-\\u200D\\uFEFF]/g, \"\")\n    .replace(/\\s+/g, \" \")\n    .trim();\n}\n\nfunction addJob(id, title, company, location, email) {\n\n  title = clean(title);\n  company = clean(company);\n  location = clean(location);\n\n  if (!id || !title || !company || !location) return;\n  if (seen.has(id)) return;\n\n  seen.add(id);\n\n  const isUAE =\n    /United Arab Emirates|\\bUAE\\b|Dubai|Sharjah|Abu Dhabi|Ajman|Fujairah|Ras Al Khaimah|Umm Al Quwain|Al Ain/i\n      .test(location);\n\n  jobs.push({\n    job_id: id,\n    source: \"LinkedIn\",\n    title,\n    company,\n    location,\n    country: isUAE ? \"ae\" : null,\n    salary_raw: null,\n    salary_min: null,\n    salary_max: null,\n    salary_currency: null,\n    description: null,\n    posting_age_label: null,\n    posted_date: null,\n    received_date: email.received_date,\n    application_url:\n      `https://www.linkedin.com/jobs/view/${id}/`,\n    government_related: null\n  });\n}\n\nfor (const email of linkedInEmails) {\n\n  const text = email.text || \"\";\n\n  // Standard LinkedIn job alert emails\n\n  const blocks = text.split(/^\\s*-{5,}\\s*$/m);\n\n  for (const block of blocks) {\n\n    const match = block.match(\n      /View job:\\s*<?https:\\/\\/(?:www\\.)?linkedin\\.com\\/(?:comm\\/)?jobs\\/view\\/(\\d+)/i\n    );\n\n    if (!match) continue;\n\n    const lines = block.slice(0, match.index)\n      .split(/\\r?\\n/)\n      .map(clean)\n      .filter(Boolean);\n\n    let locationIndex = -1;\n\n    for (let i = lines.length - 1; i >= 2; i--) {\n      if (\n        /United Arab Emirates|\\bUAE\\b|^(Dubai|Sharjah|Abu Dhabi|Ajman|Fujairah|Ras Al Khaimah|Umm Al Quwain|Al Ain)\\b/i\n          .test(lines[i])\n      ) {\n        locationIndex = i;\n        break;\n      }\n    }\n\n    if (locationIndex < 2) continue;\n\n    addJob(\n      match[1],\n      lines[locationIndex - 2],\n      lines[locationIndex - 1],\n      lines[locationIndex],\n      email\n    );\n  }\n\n  // LinkedIn recommendation and career insight emails\n\n  const html = email.html || \"\";\n\n  const anchors = html.matchAll(\n    /<a\\b[^>]*\\bhref\\s*=\\s*[\"']https:\\/\\/(?:www\\.)?linkedin\\.com\\/(?:comm\\/)?jobs\\/view\\/(\\d+)[^\"']*[\"'][^>]*>/gi\n  );\n\n  for (const anchor of anchors) {\n\n    const tail = html\n      .slice(anchor.index + anchor[0].length)\n      .split(/<a\\b/i)[0];\n\n    const cells = [...tail.matchAll(\n      /<td\\b[^>]*>\\s*([^<>]+?)\\s*<\\/td>/gi\n    )].map(match => clean(match[1]));\n\n    if (cells.length < 2) continue;\n\n    const metadata = cells[1];\n    const separator = metadata.lastIndexOf(\"·\");\n\n    if (separator === -1) continue;\n\n    addJob(\n      anchor[1],\n      cells[0],\n      metadata.slice(0, separator),\n      metadata.slice(separator + 1),\n      email\n    );\n  }\n}\n\nreturn [{\n  json: {\n    source: \"LinkedIn\",\n    total_emails: linkedInEmails.length,\n    total_jobs: jobs.length,\n    jobs\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        704,
+        -144
+      ],
+      "id": "707cc512-d3e3-487b-a47e-e059bf2f281f",
+      "name": "Extract LinkedIn Jobs"
+    },
+    {
+      "parameters": {
+        "jsCode": "const config = $(\"Job Search Configuration\").first().json;\nconst maxAge = config.max_job_age_hours || 48;\n\nconst allJobs = $input.all().flatMap(\n  item => item.json.jobs || []\n);\n\nconst accepted = [];\n\nconst stats = {\n  total_received: allJobs.length,\n  rejected_location: 0,\n  rejected_old_jobs: 0,\n  unknown_posting_date: 0,\n  accepted: 0\n};\n\nconst now = Date.now();\n\nconst uaePattern =\n  /United Arab Emirates|\\bUAE\\b|Dubai|Sharjah|Abu Dhabi|Ajman|Ras Al Khaimah|Fujairah|Umm Al Quwain|Al Ain|Al-Ayn|RAK|Khor Fakkan|Kalba|Dibba/i;\n\nfunction getPostingAge(job) {\n\n  if (job.posted_date) {\n    const posted = Date.parse(job.posted_date);\n\n    if (Number.isFinite(posted) && posted <= now) {\n      return (now - posted) / 3600000;\n    }\n  }\n\n  const label = String(\n    job.posting_age_label || \"\"\n  ).toLowerCase().trim();\n\n  const received = Date.parse(job.received_date || \"\");\n\n  if (!Number.isFinite(received)) return null;\n\n  const emailAge = Math.max(\n    0, (now - received) / 3600000\n  );\n\n  if (/^(just posted|today|active today)$/.test(label)) {\n    return emailAge;\n  }\n\n  if (label === \"yesterday\") {\n    return emailAge + 24;\n  }\n\n  const match = label.match(\n    /(\\d+)\\+?\\s*(minute|hour|day|week|month)s?\\s+ago/\n  );\n\n  if (!match) return null;\n\n  const amount = Number(match[1]);\n\n  const units = {\n    minute: 1 / 60,\n    hour: 1,\n    day: 24,\n    week: 168,\n    month: 720\n  };\n\n  return emailAge + amount * units[match[2]];\n}\n\nfor (const job of allJobs) {\n\n  const location = String(job.location || \"\");\n  const country = String(job.country || \"\").toLowerCase();\n\n  const isUAE =\n    country === \"ae\" ||\n    country === \"uae\" ||\n    country === \"united arab emirates\" ||\n    uaePattern.test(location);\n\n  if (!isUAE) {\n    stats.rejected_location++;\n    continue;\n  }\n\n  const age = getPostingAge(job);\n\n  if (age !== null && age > maxAge) {\n    stats.rejected_old_jobs++;\n    continue;\n  }\n\n  if (age === null) {\n    stats.unknown_posting_date++;\n  }\n\n  accepted.push({\n    ...job,\n    country: \"ae\",\n    posting_age_hours: age === null\n      ? null\n      : Math.round(age * 10) / 10,\n    freshness_status: age === null\n      ? \"Unverified\"\n      : job.posted_date\n        ? \"Recent\"\n        : \"Estimated recent\"\n  });\n}\n\nstats.accepted = accepted.length;\n\nstats.sources = $input.all().map(item => ({\n  source: item.json.source,\n  reported_jobs: item.json.total_jobs,\n  actual_jobs: (item.json.jobs || []).length\n}));\n\nreturn [{\n  json: {\n    maximum_job_age_hours: maxAge,\n    statistics: stats,\n    jobs: accepted\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1280,
+        32
+      ],
+      "id": "e4032d8c-b112-4a8b-be6e-37ccb793ab3e",
+      "name": "Filter Location and Freshness"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1024,
+        400
+      ],
+      "id": "7dc59637-78c2-4030-ba9b-ad2b06ddfe81",
+      "name": "Merge Indeed and Bayt"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        928,
+        -256
+      ],
+      "id": "d287033c-8e6d-4371-bd19-2470497e1b7d",
+      "name": "Merge Government and LinkedIn"
+    },
+    {
+      "parameters": {
+        "jsCode": "const config = $(\"Job Search Configuration\").first().json;\nconst jobs = $input.first().json.jobs || [];\n\nconst minimumSalary = config.minimum_monthly_salary || 4000;\nconst preferredSalary = config.preferred_monthly_salary || 6000;\n\nconst accepted = [];\n\nconst stats = {\n  total_received: jobs.length,\n  rejected_job_title: 0,\n  rejected_nationality: 0,\n  rejected_commission_only: 0,\n  rejected_low_salary: 0,\n  salary_meets_target: 0,\n  salary_meets_minimum: 0,\n  salary_requires_confirmation: 0,\n  salary_unknown: 0,\n  accepted: 0\n};\n\nfunction normalize(text) {\n  return String(text || \"\")\n    .toLowerCase()\n    .replace(/[^a-z0-9]+/g, \" \")\n    .trim();\n}\n\nfunction parseSalary(job) {\n\n  const raw = String(job.salary_raw || \"\").trim();\n\n  if (!raw || !/\\bAED\\b/i.test(raw)) {\n    // AED may appear immediately before a number\n    if (!/AED\\s*\\d/i.test(raw)) {\n      return { min: null, max: null };\n    }\n  }\n\n  const amounts = (\n    raw.match(/\\d[\\d,]*(?:\\.\\d+)?/g) || []\n  ).map(value => Number(value.replace(/,/g, \"\")));\n\n  if (!amounts.length || amounts.length > 2) {\n    return { min: null, max: null };\n  }\n\n  let factor;\n\n  if (/\\b(year|yearly|annual|annually)\\b/i.test(raw)) {\n    factor = 1 / 12;\n  } else if (/\\b(month|monthly)\\b/i.test(raw)) {\n    factor = 1;\n  } else {\n    return { min: null, max: null };\n  }\n\n  let min = Math.min(...amounts) * factor;\n  let max = Math.max(...amounts) * factor;\n\n  if (amounts.length === 1) {\n    if (/\\b(up to|maximum)\\b/i.test(raw)) {\n      min = null;\n    }\n\n    if (/\\b(from|starting at|minimum|at least)\\b/i.test(raw)) {\n      max = null;\n    }\n  }\n\n  return {\n    min: min === null ? null : Math.round(min),\n    max: max === null ? null : Math.round(max)\n  };\n}\n\nfor (const job of jobs) {\n\n  const title = normalize(job.title);\n\n  const text = `${job.title || \"\"} ${job.description || \"\"}`;\n\n  const excludedTitle = (config.exclude_job_titles || [])\n    .some(excluded =>\n      (` ${title} `).includes(` ${normalize(excluded)} `)\n    );\n\n  if (excludedTitle) {\n    stats.rejected_job_title++;\n    continue;\n  }\n\n  const nationalityRestricted =\n    /\\b(?:UAE|Emirati|United Arab Emirates)\\s+nationals?\\s+(?:only|required)\\b|\\bonly\\s+(?:UAE|Emirati)\\s+nationals?\\b|\\bmust be (?:an? )?(?:UAE national|Emirati)\\b/i\n      .test(text);\n\n  if (\n    config.exclude_ineligible_nationality_restrictions &&\n    nationalityRestricted\n  ) {\n    stats.rejected_nationality++;\n    continue;\n  }\n\n  if (\n    config.exclude_commission_only &&\n    /\\bcommission[\\s-]+only\\b|\\bno basic salary\\b/i.test(text)\n  ) {\n    stats.rejected_commission_only++;\n    continue;\n  }\n\n  const salary = parseSalary(job);\n\n  let salaryStatus;\n\n  if (salary.max !== null && salary.max < minimumSalary) {\n    stats.rejected_low_salary++;\n    continue;\n  }\n\n  if (salary.min === null && salary.max === null) {\n\n    salaryStatus = \"Undisclosed or unverified\";\n    stats.salary_unknown++;\n\n  } else if (\n    salary.min !== null &&\n    salary.min >= preferredSalary\n  ) {\n\n    salaryStatus = \"Meets preferred salary\";\n    stats.salary_meets_target++;\n\n  } else if (\n    salary.min !== null &&\n    salary.min >= minimumSalary\n  ) {\n\n    salaryStatus = \"Meets minimum salary\";\n    stats.salary_meets_minimum++;\n\n  } else {\n\n    salaryStatus = \"Requires salary confirmation\";\n    stats.salary_requires_confirmation++;\n\n  }\n\n  accepted.push({\n    ...job,\n    salary_monthly_min_aed: salary.min,\n    salary_monthly_max_aed: salary.max,\n    salary_status: salaryStatus,\n    eligibility_status: \"No detected exclusion\"\n  });\n}\n\nstats.accepted = accepted.length;\n\nreturn [{\n  json: {\n    minimum_monthly_salary_aed: minimumSalary,\n    preferred_monthly_salary_aed: preferredSalary,\n    statistics: stats,\n    jobs: accepted\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1264,
+        240
+      ],
+      "id": "b3ac3179-3ff9-46c5-ba3a-d5d61ebb58a8",
+      "name": "Filter Salary and Eligibility"
+    },
+    {
+      "parameters": {
+        "jsCode": "const config = $(\"Job Search Configuration\").first().json;\nconst jobs = $input.first().json.jobs || [];\n\nconst weights = config.scoring_weights || {\n  technical_skills: 30,\n  professional_experience: 25,\n  role_alignment: 15,\n  education_and_certifications: 10,\n  location_and_eligibility: 10,\n  salary: 10\n};\n\nfunction normalize(value) {\n  return String(value || \"\")\n    .toLowerCase()\n    .replace(/[^a-z0-9]+/g, \" \")\n    .trim();\n}\n\nfunction contains(text, keyword) {\n  const term = normalize(keyword);\n  return term &&\n    (` ${normalize(text)} `).includes(` ${term} `);\n}\n\nfunction matches(text, keywords) {\n  return [...new Set(\n    (keywords || []).filter(keyword =>\n      contains(text, keyword)\n    )\n  )];\n}\n\nconst stats = {\n  total_received: jobs.length,\n  relevant_roles: 0,\n  unrelated_roles: 0,\n  strong_matches: 0,\n  possible_matches: 0,\n  low_matches: 0,\n  requires_manual_review: 0,\n  priority_employers: 0\n};\n\nconst scored = [];\n\nfor (const job of jobs) {\n\n  const title = job.title || \"\";\n  const description = job.description || \"\";\n  const company = job.company || \"\";\n  const text = `${title} ${description}`;\n\n  const professionalSkills = matches(\n    text, config.professional_skills\n  );\n\n  const projectSkills = matches(\n    text, config.project_skills\n  );\n\n  const learningSkills = matches(\n    text, config.foundational_or_learning_skills\n  );\n\n  const certifications = matches(\n    description, config.certifications\n  );\n\n  const scores = {\n    technical_skills: null,\n    professional_experience: null,\n    role_alignment: 0,\n    education_and_certifications: null,\n    location_and_eligibility: weights.location_and_eligibility,\n    salary: null\n  };\n\n  let rolePriority = \"Unrelated\";\n\n  // Job title alignment\n\n  if (matches(title, config.highest_priority_titles).length) {\n\n    scores.role_alignment = weights.role_alignment;\n    rolePriority = \"Highest\";\n\n  } else if (matches(title, config.high_priority_titles).length) {\n\n    scores.role_alignment = weights.role_alignment * 0.9;\n    rolePriority = \"High\";\n\n  } else if (matches(title, config.job_titles).length) {\n\n    scores.role_alignment = weights.role_alignment * 0.8;\n    rolePriority = \"Relevant\";\n\n  } else if (\n    /\\b(devops|network|infrastructure|cloud|linux|cybersecurity|cyber security|system engineer|systems engineer|it engineer|it support|desktop support|helpdesk|help desk|service desk|it technician|it officer|it specialist|noc engineer|information technology)\\b/i\n      .test(title)\n  ) {\n\n    scores.role_alignment = weights.role_alignment * 0.65;\n    rolePriority = \"Related\";\n  }\n\n  if (rolePriority === \"Unrelated\") {\n    stats.unrelated_roles++;\n  } else {\n    stats.relevant_roles++;\n  }\n\n  // Technical skills supported by your profile\n\n  if (professionalSkills.length || projectSkills.length) {\n\n    const skillPoints =\n      professionalSkills.length * 6 +\n      projectSkills.length * 4;\n\n    scores.technical_skills = Math.min(\n      weights.technical_skills,\n      (skillPoints / 30) * weights.technical_skills\n    );\n  }\n\n  // Detect experience requirements\n\n  const experienceMatch = description.match(\n    /(\\d+)\\s*(?:[-–]\\s*\\d+)?\\s*\\+?\\s*(?:years?|yrs?)\\s+(?:of\\s+)?(?:relevant\\s+|professional\\s+|hands-on\\s+)?experience/i\n  );\n\n  const requiredYears = experienceMatch\n    ? Number(experienceMatch[1])\n    : null;\n\n  // Calculate approximate professional IT experience\n\n  let experienceMonths = 0;\n\n  for (const employment of config.professional_experience || []) {\n\n    const start = Date.parse(employment.start_date);\n\n    const end = /^present$/i.test(employment.end_date)\n      ? Date.now()\n      : Date.parse(employment.end_date);\n\n    if (Number.isFinite(start) &&\n        Number.isFinite(end) &&\n        end > start) {\n\n      experienceMonths +=\n        (end - start) / (365.25 / 12 * 86400000);\n    }\n  }\n\n  const professionalYears = experienceMonths / 12;\n\n  const professionalRole =\n    /\\b(it support|it administrator|network administrator|technical support|desktop support|helpdesk|service desk)\\b/i\n      .test(title);\n\n  if (requiredYears !== null && professionalRole) {\n\n    scores.professional_experience =\n      professionalYears >= requiredYears\n        ? weights.professional_experience\n        : weights.professional_experience *\n          Math.min(1, professionalYears / requiredYears);\n  }\n\n  // Education and certification evidence\n\n  if (certifications.length) {\n    scores.education_and_certifications =\n      weights.education_and_certifications;\n  }\n\n  // Salary scoring\n\n  if (job.salary_status === \"Meets preferred salary\") {\n\n    scores.salary = weights.salary;\n\n  } else if (job.salary_status === \"Meets minimum salary\") {\n\n    scores.salary = weights.salary * 0.8;\n  }\n\n  // Employer preference signals\n\n  let employerPriority = 0;\n  let employerCategory = \"Private or unclassified\";\n\n  if (\n    /\\b(government|ministry|municipality|government department)\\b/i\n      .test(company)\n  ) {\n\n    employerPriority = 3;\n    employerCategory = \"Potential government employer\";\n\n  } else if (\n    job.government_related === true ||\n    job.source === \"SmartRecruiters\"\n  ) {\n\n    employerPriority = 2;\n    employerCategory = \"Potential government contractor\";\n\n  } else if (\n    /\\b(university|hospital|health authority|public authority|college)\\b/i\n      .test(company)\n  ) {\n\n    employerPriority = 1;\n    employerCategory = \"Institutional employer\";\n  }\n\n  if (employerPriority > 0) {\n    stats.priority_employers++;\n  }\n\n  // Calculate score and evidence coverage\n\n  let earnedPoints = 0;\n  let availablePoints = 0;\n\n  for (const [key, score] of Object.entries(scores)) {\n\n    if (score !== null) {\n      earnedPoints += score;\n      availablePoints += weights[key] || 0;\n    }\n  }\n\n  const maximumPoints = Object.values(weights)\n    .reduce((sum, value) => sum + value, 0);\n\n  const matchScore = availablePoints > 0\n    ? Math.round(earnedPoints / availablePoints * 100)\n    : 0;\n\n  const evidenceCoverage = Math.round(\n    availablePoints / maximumPoints * 100\n  );\n\n  const evidenceScore = Math.round(\n    earnedPoints / maximumPoints * 100\n  );\n\n  const needsReview =\n    evidenceCoverage < 70 ||\n    job.freshness_status === \"Unverified\" ||\n    scores.salary === null;\n\n  let matchCategory;\n\n  if (rolePriority === \"Unrelated\") {\n\n    matchCategory = \"Low match\";\n    stats.low_matches++;\n\n  } else if (\n    matchScore >= (config.minimum_match_score || 65) &&\n    !needsReview\n  ) {\n\n    matchCategory = \"Strong match\";\n    stats.strong_matches++;\n\n  } else if (matchScore >= (config.minimum_match_score || 65)) {\n\n    matchCategory = \"Possible match\";\n    stats.possible_matches++;\n\n  } else {\n\n    matchCategory = \"Low match\";\n    stats.low_matches++;\n  }\n\n  if (needsReview) {\n    stats.requires_manual_review++;\n  }\n\n  scored.push({\n    ...job,\n    role_priority: rolePriority,\n    employer_priority: employerPriority,\n    employer_category: employerCategory,\n    matched_professional_skills: professionalSkills,\n    matched_project_skills: projectSkills,\n    matched_learning_skills: learningSkills,\n    matched_certifications: certifications,\n    required_experience_years: requiredYears,\n    candidate_professional_it_years:\n      Math.round(professionalYears * 10) / 10,\n    score_breakdown: scores,\n    match_score: matchScore,\n    evidence_score: evidenceScore,\n    evidence_coverage: evidenceCoverage,\n    match_category: matchCategory,\n    requires_manual_review: needsReview\n  });\n}\n\n// Rank relevant jobs and prioritize preferred employers\n\nscored.sort((a, b) => {\n\n  const aRelevant = a.role_priority !== \"Unrelated\" ? 1 : 0;\n  const bRelevant = b.role_priority !== \"Unrelated\" ? 1 : 0;\n\n  return bRelevant - aRelevant ||\n    b.employer_priority - a.employer_priority ||\n    b.evidence_score - a.evidence_score ||\n    b.match_score - a.match_score;\n});\n\nreturn [{\n  json: {\n    statistics: stats,\n    jobs: scored\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1456,
+        48
+      ],
+      "id": "dddeb6b6-40d8-4bfb-b9e2-17b5632a09db",
+      "name": "Score Job Matches"
+    },
+    {
+      "parameters": {
+        "jsCode": "const jobs = $input.first().json.jobs || [];\n\nconst unique = new Map();\n\nconst stats = {\n  total_received: jobs.length,\n  rejected_unrelated_roles: 0,\n  rejected_low_matches: 0,\n  duplicates_removed: 0,\n  unique_jobs: 0,\n  strong_matches: 0,\n  possible_matches: 0,\n  priority_employers: 0\n};\n\nfunction normalize(value) {\n  return String(value || \"\")\n    .toLowerCase()\n    .replace(/[^a-z0-9]+/g, \" \")\n    .trim();\n}\n\nfunction normalizeLocation(value) {\n\n  const location = normalize(value);\n\n  const cities = [\n    \"dubai\",\n    \"sharjah\",\n    \"abu dhabi\",\n    \"ajman\",\n    \"ras al khaimah\",\n    \"fujairah\",\n    \"umm al quwain\",\n    \"al ain\",\n    \"khor fakkan\",\n    \"kalba\"\n  ];\n\n  const matched = cities.filter(city =>\n    (` ${location} `).includes(` ${city} `)\n  );\n\n  return matched.length === 1\n    ? matched[0]\n    : location;\n}\n\nfor (const job of jobs) {\n\n  if (job.role_priority === \"Unrelated\") {\n    stats.rejected_unrelated_roles++;\n    continue;\n  }\n\n  if (job.match_category === \"Low match\") {\n    stats.rejected_low_matches++;\n    continue;\n  }\n\n  const title = normalize(job.title);\n  const company = normalize(job.company);\n  const location = normalizeLocation(job.location);\n\n  const jobKey = `${title}|${company}|${location}`;\n\n  const key = title && company && location\n    ? jobKey\n    : `${job.source}|${job.job_id || job.application_url || jobKey}`;\n\n  if (unique.has(key)) {\n\n    const existing = unique.get(key);\n\n    existing.available_sources = [\n      ...new Set([\n        ...existing.available_sources,\n        job.source\n      ])\n    ];\n\n    existing.duplicate_count++;\n\n    stats.duplicates_removed++;\n    continue;\n  }\n\n  unique.set(key, {\n    ...job,\n    job_key: key,\n    available_sources: [job.source],\n    duplicate_count: 0\n  });\n}\n\nconst results = [...unique.values()];\n\nstats.unique_jobs = results.length;\n\nstats.strong_matches = results.filter(\n  job => job.match_category === \"Strong match\"\n).length;\n\nstats.possible_matches = results.filter(\n  job => job.match_category === \"Possible match\"\n).length;\n\nstats.priority_employers = results.filter(\n  job => job.employer_priority > 0\n).length;\n\nreturn [{\n  json: {\n    statistics: stats,\n    jobs: results\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1456,
+        240
+      ],
+      "id": "0b374ec5-c101-4513-8756-b8c16db4103c",
+      "name": "Remove Duplicate Jobs"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1616,
+        64
+      ],
+      "id": "07c26278-c51c-4f1e-a380-396ec2373dec",
+      "name": "Retrieve Job History",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const jobs = $(\"Remove Duplicate Jobs\").first().json.jobs || [];\n\nconst history = $input.all()\n  .map(item => item.json)\n  .filter(row => row.job_key && row.notified_at);\n\nconst notifiedKeys = new Set(\n  history.map(row => row.job_key)\n);\n\nconst newJobs = jobs.filter(\n  job => !notifiedKeys.has(job.job_key)\n);\n\nconst stats = {\n  total_candidates: jobs.length,\n  previously_notified_records: history.length,\n  previously_notified_removed: jobs.length - newJobs.length,\n  new_jobs: newJobs.length,\n  strong_matches: newJobs.filter(\n    job => job.match_category === \"Strong match\"\n  ).length,\n  possible_matches: newJobs.filter(\n    job => job.match_category === \"Possible match\"\n  ).length,\n  priority_employers: newJobs.filter(\n    job => job.employer_priority > 0\n  ).length\n};\n\nreturn [{\n  json: {\n    statistics: stats,\n    jobs: newJobs\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1616,
+        240
+      ],
+      "id": "ce5124e4-f765-4066-8f0c-d1b3f072e746",
+      "name": "Exclude Previously Notified Jobs"
+    },
+    {
+      "parameters": {
+        "jsCode": "const config = $(\"Job Search Configuration\").first().json;\nconst input = $input.first().json;\nconst jobs = input.jobs || [];\n\nconst maxResults = config.max_daily_results || 20;\nconst selected = jobs.slice(0, maxResults);\n\nconst date = new Intl.DateTimeFormat(\"en-GB\", {\n  timeZone: \"Asia/Dubai\",\n  day: \"numeric\",\n  month: \"long\",\n  year: \"numeric\"\n}).format(new Date());\n\nfunction escape(value) {\n  return String(value ?? \"\")\n    .replace(/&/g, \"&amp;\")\n    .replace(/</g, \"&lt;\")\n    .replace(/>/g, \"&gt;\")\n    .replace(/\"/g, \"&quot;\");\n}\n\nfunction short(value, limit = 160) {\n  return escape(\n    String(value || \"Not specified\").slice(0, limit)\n  );\n}\n\nfunction salaryText(job) {\n\n  const min = job.salary_monthly_min_aed;\n  const max = job.salary_monthly_max_aed;\n\n  if (min != null && max != null) {\n    return min === max\n      ? `AED ${min.toLocaleString()}/month`\n      : `AED ${min.toLocaleString()}–${max.toLocaleString()}/month`;\n  }\n\n  if (min != null) {\n    return `From AED ${min.toLocaleString()}/month`;\n  }\n\n  if (max != null) {\n    return `Up to AED ${max.toLocaleString()}/month`;\n  }\n\n  return \"Undisclosed\";\n}\n\nfunction jobBlock(job, rank) {\n\n  const priority = job.employer_priority > 0\n    ? \"⭐ \" : \"\";\n\n  const skills = [\n    ...(job.matched_professional_skills || []),\n    ...(job.matched_project_skills || [])\n  ].slice(0, 5);\n\n  let url = String(job.application_url || \"\");\n\n  // Remove Indeed tracking when a job ID is available\n\n  const indeedId = url.match(/[?&]jk=([a-zA-Z0-9]+)/);\n\n  if (\n    job.source === \"Indeed\" &&\n    indeedId\n  ) {\n    url = `https://ae.indeed.com/viewjob?jk=${indeedId[1]}`;\n  }\n\n  const link = /^https:\\/\\/[^\\s<>\"']+$/i.test(url)\n    ? `<a href=\"${escape(url)}\">View vacancy</a>`\n    : \"Application link unavailable\";\n\n  return [\n    `${priority}<b>${rank}. ${short(job.title)}</b>`,\n    `🏢 ${short(job.company)}`,\n    `📍 ${short(job.location)}`,\n    `💰 ${escape(salaryText(job))}`,\n    `🎯 Match: ${job.match_score}% | Evidence: ${job.evidence_coverage}%`,\n    `🏷 ${short(job.match_category)}`,\n    `🏛 ${short(job.employer_category)}`,\n    `🕒 ${short(job.freshness_status)}`,\n    `🛠 ${skills.length ? short(skills.join(\", \"), 180) : \"Not established\"}`,\n    `⚠️ ${job.requires_manual_review ? \"Review required\" : \"Check vacancy details\"}`,\n    `🌐 ${short(job.source)} | ${link}`\n  ].join(\"\\n\");\n}\n\nconst groups = [\n  {\n    name: \"✅ Salary meets requirements\",\n    jobs: selected.filter(job =>\n      [\n        \"Meets preferred salary\",\n        \"Meets minimum salary\"\n      ].includes(job.salary_status)\n    )\n  },\n  {\n    name: \"⚠️ Salary requires confirmation\",\n    jobs: selected.filter(job =>\n      job.salary_status === \"Requires salary confirmation\"\n    )\n  },\n  {\n    name: \"💰 Salary undisclosed\",\n    jobs: selected.filter(job =>\n      job.salary_status === \"Undisclosed or unverified\"\n    )\n  }\n];\n\nconst batches = [];\n\nfor (const group of groups) {\n\n  for (let i = 0; i < group.jobs.length; i += 4) {\n\n    batches.push({\n      category: group.name,\n      jobs: group.jobs.slice(i, i + 4)\n    });\n  }\n}\n\nif (batches.length === 0) {\n  return [{\n    json: {\n      batch_number: 1,\n      total_batches: 1,\n      jobs_in_batch: 0,\n      message:\n        `🇦🇪 <b>UAE Daily Job Report</b>\\n` +\n        `📅 ${date}\\n\\n` +\n        `No new matching vacancies today.`,\n      jobs: []\n    }\n  }];\n}\n\nreturn batches.map((batch, index) => {\n\n  const header = [\n    \"🇦🇪 <b>UAE Daily Job Report</b>\",\n    `📅 ${date}`,\n    `📊 New matches: ${jobs.length}`,\n    `📋 Selected: ${selected.length}`,\n    `📄 Part ${index + 1} of ${batches.length}`,\n    \"\",\n    `<b>${batch.category}</b>`,\n    \"\"\n  ].join(\"\\n\");\n\n  const body = batch.jobs.map(job =>\n    jobBlock(\n      job,\n      selected.indexOf(job) + 1\n    )\n  ).join(\"\\n\\n──────────────\\n\\n\");\n\n  const footer =\n    \"\\n\\n⭐ Priority employer\" +\n    \"\\nScores are preliminary estimates.\";\n\n  return {\n    json: {\n      batch_number: index + 1,\n      total_batches: batches.length,\n      jobs_in_batch: batch.jobs.length,\n      selected_jobs: selected.length,\n      category: batch.category,\n      message: header + body + footer,\n      jobs: batch.jobs\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1776,
+        64
+      ],
+      "id": "141ba534-5591-4c3e-9dd6-c00a48218db3",
+      "name": "Format Telegram Report"
+    },
+    {
+      "parameters": {
+        "jsCode": "const records = [];\nconst seen = new Set();\nconst responses = $input.all();\n\nfor (let i = 0; i < responses.length; i++) {\n\n  const response = responses[i].json;\n\n  // Only record successfully delivered messages\n\n  if (\n    response.ok !== true ||\n    !response.result?.message_id\n  ) {\n    continue;\n  }\n\n  const batch = $(\"Format Telegram Report\")\n    .itemMatching(i).json;\n\n  const jobs = batch.jobs || [];\n\n  const notifiedAt = response.result.date\n    ? new Date(response.result.date * 1000).toISOString()\n    : new Date().toISOString();\n\n  for (const job of jobs) {\n\n    if (!job.job_key || seen.has(job.job_key)) {\n      continue;\n    }\n\n    seen.add(job.job_key);\n\n    records.push({\n      json: {\n        job_key: job.job_key,\n        title: job.title || \"\",\n        company: job.company || \"\",\n        location: job.location || \"\",\n        source: job.source || \"\",\n        application_url: job.application_url || \"\",\n        match_score: Number(job.match_score || 0),\n        employer_category: job.employer_category || \"\",\n        salary_status: job.salary_status || \"\",\n        notified_at: notifiedAt,\n        application_status: \"Not applied\"\n      },\n      pairedItem: {\n        item: i\n      }\n    });\n  }\n}\n\nreturn records;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1984,
+        256
+      ],
+      "id": "dbe56408-8d16-4bb7-8303-b78cdc4fcda7",
+      "name": "Prepare Job History Records"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "job_key",
+              "keyValue": "={{ $json.job_key }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "job_key",
+              "displayName": "job_key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "company",
+              "displayName": "company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "location",
+              "displayName": "location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "application_url",
+              "displayName": "application_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "match_score",
+              "displayName": "match_score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "employer_category",
+              "displayName": "employer_category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "salary_status",
+              "displayName": "salary_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "notified_at",
+              "displayName": "notified_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "application_status",
+              "displayName": "application_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2192,
+        256
+      ],
+      "id": "645c69f0-ed39-4546-ad4f-ccca70192333",
+      "name": "Save Notified Jobs"
+    },
+    {
+      "parameters": {
+        "jsCode": "const responses = $input.all();\n\nconst expected = $(\"Format Telegram Report\").all().length;\n\nconst successful = responses.filter(item =>\n  item.json.ok === true &&\n  item.json.result?.message_id\n).length;\n\nconst failed = Math.max(0, expected - successful);\n\nif (failed === 0) {\n  return [];\n}\n\nreturn [{\n  json: {\n    status: \"Delivery failure\",\n    expected_messages: expected,\n    successful_messages: successful,\n    failed_messages: failed,\n    timestamp: new Date().toISOString(),\n    message: [\n      \"⚠️ UAE Job Hunter - Delivery Alert\",\n      \"\",\n      `Expected messages: ${expected}`,\n      `Successfully delivered: ${successful}`,\n      `Failed messages: ${failed}`,\n      \"\",\n      \"Check the n8n execution logs.\",\n      \"Failed deliveries should not be recorded as notified.\"\n    ].join(\"\\n\")\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1856,
+        496
+      ],
+      "id": "e98e4cb5-a148-4568-aac6-f36d869cd10f",
+      "name": "Detect Delivery Failures"
+    },
+    {
+      "parameters": {
+        "sendTo": "you@example.com",
+        "subject": "⚠️ UAE Job Hunter - Delivery Failure",
+        "emailType": "text",
+        "message": "={{ $json.message }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2064,
+        496
+      ],
+      "id": "3a06b257-2fde-4145-9c5b-ebe224112c29",
+      "name": "Send Delivery Failure Alert"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Job Search Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Job Search Configuration": {
+      "main": [
+        [
+          {
+            "node": "Government Contractor Jobs",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Retrieve Job Alert Emails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Notification": {
+      "main": [
+        [
+          {
+            "node": "Prepare Job History Records",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Detect Delivery Failures",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retrieve Job Alert Emails": {
+      "main": [
+        [
+          {
+            "node": "Prepare Job Alert Emails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Government Contractor Jobs": {
+      "main": [
+        [
+          {
+            "node": "Extract Government Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Job Alert Emails": {
+      "main": [
+        [
+          {
+            "node": "Extract Indeed Jobs",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Extract Bayt Jobs",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Extract LinkedIn Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inspect Naukrigulf Emails": {
+      "main": [
+        []
+      ]
+    },
+    "Extract Government Jobs": {
+      "main": [
+        [
+          {
+            "node": "Merge Government and LinkedIn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Indeed Jobs": {
+      "main": [
+        [
+          {
+            "node": "Merge Indeed and Bayt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Bayt Jobs": {
+      "main": [
+        [
+          {
+            "node": "Merge Indeed and Bayt",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Extract LinkedIn Jobs": {
+      "main": [
+        [
+          {
+            "node": "Merge Government and LinkedIn",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge All Job Sources": {
+      "main": [
+        [
+          {
+            "node": "Filter Location and Freshness",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Indeed and Bayt": {
+      "main": [
+        [
+          {
+            "node": "Merge All Job Sources",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge Government and LinkedIn": {
+      "main": [
+        [
+          {
+            "node": "Merge All Job Sources",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Location and Freshness": {
+      "main": [
+        [
+          {
+            "node": "Filter Salary and Eligibility",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Salary and Eligibility": {
+      "main": [
+        [
+          {
+            "node": "Score Job Matches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Score Job Matches": {
+      "main": [
+        [
+          {
+            "node": "Remove Duplicate Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove Duplicate Jobs": {
+      "main": [
+        [
+          {
+            "node": "Retrieve Job History",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retrieve Job History": {
+      "main": [
+        [
+          {
+            "node": "Exclude Previously Notified Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Exclude Previously Notified Jobs": {
+      "main": [
+        [
+          {
+            "node": "Format Telegram Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Telegram Report": {
+      "main": [
+        [
+          {
+            "node": "Telegram Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Job History Records": {
+      "main": [
+        [
+          {
+            "node": "Save Notified Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Detect Delivery Failures": {
+      "main": [
+        [
+          {
+            "node": "Send Delivery Failure Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "timezone": "Asia/Dubai",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "tags": []
+}

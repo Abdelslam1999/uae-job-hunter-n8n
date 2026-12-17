@@ -1,0 +1,54 @@
+{
+  "name": "UAE Job Hunter - Error Handler",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "7c2a375e-4a2f-4b5f-a207-be8d29708945",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "chatId": "REPLACE_WITH_TELEGRAM_CHAT_ID",
+        "text": "=🚨 UAE Job Hunter - Workflow Failure\n\nWorkflow: {{ $json.workflow?.name ?? 'Unknown' }}\n\nFailed node: {{ $json.execution?.lastNodeExecuted ?? 'Unknown' }}\n\nError: {{ $json.execution?.error?.message ?? $json.trigger?.error?.message ?? 'Unknown error' }}\n\nExecution ID: {{ $json.execution?.id ?? 'Unavailable' }}\n\nTime: {{ $now.setZone('Asia/Dubai').toFormat('dd MMM yyyy HH:mm') }}\n\nPlease check your n8n execution logs.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "ce59fc57-f2db-41e0-9f87-de097b94ac12",
+      "name": "Send Workflow Error Alert"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Send Workflow Error Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "tags": []
+}

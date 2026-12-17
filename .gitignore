@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+client_secret*.json
+credentials*.json
+*private*.json
+backups/
+exports/
+node_modules/
+.DS_Store
